@@ -1,0 +1,7 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda",
+    "python-envs.pythonProjects": [],
+    "python.useEnvironmentsExtension": false,
+    "python.condaPath": "C:\\Users\\Admin\\wangbei\\conda\\Scripts\\conda.exe"
+}
