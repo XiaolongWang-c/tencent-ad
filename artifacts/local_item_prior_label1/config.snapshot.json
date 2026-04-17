@@ -1,0 +1,25 @@
+{
+  "task_name": "taac2026_conversion_scoring",
+  "data": {
+    "parquet_path": "data/demo_1000.parquet",
+    "train_ratio": 0.7,
+    "validation_ratio": 0.15,
+    "limit_rows": 1000
+  },
+  "label": {
+    "column": "label_type",
+    "positive_labels": [
+      1
+    ]
+  },
+  "model": {
+    "name": "item_prior",
+    "params": {
+      "smoothing": 5.0
+    }
+  },
+  "output": {
+    "artifact_dir": "artifacts",
+    "run_name": "local_item_prior_label1"
+  }
+}

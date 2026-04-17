@@ -10,7 +10,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="TAAC2026 lightweight training entrypoint")
     parser.add_argument(
         "--config",
-        default="configs/experiment_template.json",
+        default="configs/local_item_prior_label1.json",
         help="Path to experiment config JSON",
     )
     args = parser.parse_args()
