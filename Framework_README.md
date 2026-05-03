@@ -3,6 +3,7 @@
 这份框架的目标不是现在就押某个最终模型，而是先把下面这些稳定下来：
 
 - 样本输入结构
+- 官方 2026-04-10 版 flat parquet schema 对齐检查
 - 标签映射位置
 - 模型接口
 - 训练入口
@@ -85,6 +86,14 @@ score = model.predict_one(sample)
 
 这就把后续的“提交格式适配”问题隔离开了。到比赛开始后，只需要再做一层官方提交文件导出。
 
+实验 metadata 中还会写入 `schema_report`，用于检查当前 parquet 是否匹配官方 2026-04-10 样例布局：
+
+- 5 列 `ID & Label`
+- 46 列 `user_int_feats_*`
+- 10 列 `user_dense_feats_*`
+- 14 列 `item_int_feats_*`
+- 45 列 `domain_*_seq_*`
+
 ## 4. 模型接口
 
 所有模型都遵循 `BaseModel`：
@@ -109,16 +118,16 @@ score = model.predict_one(sample)
 
 ## 5. 标签映射说明
 
-目前配置文件里：
+配置文件里：
 
 ```json
 "label": {
   "column": "label_type",
-  "positive_labels": []
+  "positive_labels": [1]
 }
 ```
 
-这里故意留空，因为当前公开 demo 文档没有把 `label_type=1/2` 的精确业务语义写死。
+当前公开 demo 文档没有把 `label_type=1/2` 的精确业务语义写死，所以这里保留为配置项。现有 `local_item_prior_label1` 使用 `[1]` 只是本地 smoke test 假设。
 
 等官方 starter kit / baseline / 正式规则明确后，再把它改成例如：
 
@@ -169,4 +178,3 @@ python train.py --config configs/experiment_template.json
 - 输出长什么样
 
 后面你们就可以在不动主流程的前提下，专注替换模型与特征工程。
-

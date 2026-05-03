@@ -4,11 +4,13 @@ from pathlib import Path
 import duckdb
 
 
-ROOT = Path(r"c:\Users\Admin\xx\tengcent-ad")
-PARQUET_PATH = ROOT / "demo_1000.parquet"
-RAW_JSON_PATH = ROOT / "first_row_raw.json"
-GROUPED_JSON_PATH = ROOT / "first_row_grouped.json"
-README_PATH = ROOT / "first_row_view_guide.md"
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+DOC_DIR = ROOT / "document"
+PARQUET_PATH = DATA_DIR / "demo_1000.parquet"
+RAW_JSON_PATH = DATA_DIR / "first_row_raw.json"
+GROUPED_JSON_PATH = DATA_DIR / "first_row_grouped.json"
+README_PATH = DOC_DIR / "first_row_view_guide.md"
 
 
 def group_columns(row_dict: dict) -> dict:
@@ -61,7 +63,7 @@ def build_preview(grouped: dict) -> dict:
 
 def main() -> None:
     con = duckdb.connect()
-    cur = con.execute("SELECT * FROM 'demo_1000.parquet' LIMIT 1")
+    cur = con.execute(f"SELECT * FROM '{PARQUET_PATH.as_posix()}' LIMIT 1")
     columns = [d[0] for d in cur.description]
     row = cur.fetchone()
     row_dict = dict(zip(columns, row))

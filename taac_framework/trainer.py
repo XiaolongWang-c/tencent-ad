@@ -95,6 +95,7 @@ def run_experiment(config: ExperimentConfig) -> Dict[str, object]:
             "item_int": source.groups.item_int,
             "domain_sequences": source.groups.domain_sequences,
         },
+        "schema_report": source.schema_report(),
         "model_name": config.model.name,
         "metrics": {"validation_auc": val_auc},
         "model_artifact": model.to_artifact(),

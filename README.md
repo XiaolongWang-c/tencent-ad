@@ -35,6 +35,7 @@ TAAC2026 这题的难点不只是模型本身，还包括：
 
 - `DuckDB + Parquet` 读取，直接面向官方 demo 数据
 - 按比赛语义自动拆分字段组
+- 对齐官方 `2026-04-10` 版 120 列 flat parquet schema，并在实验 metadata 中记录 schema 校验摘要
 - 统一的 `Sample` 数据结构
 - 可插拔模型接口：只需实现 `fit / predict_one / to_artifact`
 - 内置轻量 baseline：`constant_prior`、`item_prior`
@@ -142,19 +143,19 @@ pip install duckdb
 
 ### 3. Configure label mapping
 
-当前模板配置中故意留空：
+当前官方公开数据页仍没有明确写死 `label_type=1/2` 的正负业务含义。本仓库保留可配置入口：
 
 ```json
 "label": {
   "column": "label_type",
-  "positive_labels": []
+  "positive_labels": [1]
 }
 ```
 
-等官方明确标签语义后，再改成例如：
+当前 `configs/experiment_template.json` 和 `configs/local_item_prior_label1.json` 使用 `[1]` 只是为了跑通本地 smoke test 的临时假设。等官方 baseline / 规则进一步明确后，再改成对应标签，例如：
 
 ```json
-"positive_labels": [1]
+"positive_labels": [2]
 ```
 
 如果不配置，训练入口会直接报错提醒，避免静默训练错标签。
@@ -218,6 +219,8 @@ class BaseModel:
 |---|---|
 | [Framework_README.md](./Framework_README.md) | 训练框架的详细说明 |
 | [document/TAAC2026_比赛分析与问题拆解.md](./document/TAAC2026_比赛分析与问题拆解.md) | 从比赛要求到问题拆解的整体分析 |
+| [document/TAAC2026_官方数据说明变更对比.md](./document/TAAC2026_官方数据说明变更对比.md) | 官方 2026-04-10 数据说明变化与项目同步记录 |
+| [document/TAAC2026_公开代码筛选与官网测试方案.md](./document/TAAC2026_公开代码筛选与官网测试方案.md) | 公开仓库筛选、推荐方案和官网测试 Bundle 说明 |
 | [document/TAAC2026_demo数据分析.md](./document/TAAC2026_demo数据分析.md) | 官方 demo 数据的结构化分析 |
 | [document/TAAC2026_数据结构理解说明.md](./document/TAAC2026_数据结构理解说明.md) | 数据字段、序列结构、任务目标的理解说明 |
 | [document/first_row_view_guide.md](./document/first_row_view_guide.md) | 用第一条样本理解数据结构 |

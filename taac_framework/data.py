@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Sequence
 import duckdb
 
 from .labeling import LabelMapper
-from .schema import FeatureGroups, infer_feature_groups
+from .schema import FeatureGroups, infer_feature_groups, validate_official_layout
 from .types import Sample
 
 
@@ -59,6 +59,9 @@ class DuckDBParquetDataSource:
             row_dict = dict(zip(columns, row))
             samples.append(self._group_row(row_dict, idx, mapper))
         return samples
+
+    def schema_report(self) -> Dict[str, object]:
+        return validate_official_layout(self.groups)
 
     @staticmethod
     def split_samples(

@@ -145,6 +145,27 @@
       ]
     }
   },
+  "schema_report": {
+    "matches_official_sample_layout": true,
+    "missing_identity_columns": [],
+    "count_mismatches": {},
+    "summary": {
+      "official_data_version": "2026-04-10",
+      "official_dataset_url": "https://huggingface.co/datasets/TAAC2026/data_sample_1000",
+      "identity": 5,
+      "user_int": 46,
+      "user_dense": 10,
+      "item_int": 14,
+      "domain_sequence_columns": 45,
+      "domain_sequence_domains": {
+        "domain_a": 9,
+        "domain_b": 14,
+        "domain_c": 12,
+        "domain_d": 10
+      },
+      "total_columns": 120
+    }
+  },
   "model_name": "item_prior",
   "metrics": {
     "validation_auc": 0.6468461229409401

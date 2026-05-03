@@ -4,7 +4,19 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List
 
 
+OFFICIAL_DATA_VERSION = "2026-04-10"
+OFFICIAL_DATASET_URL = "https://huggingface.co/datasets/TAAC2026/data_sample_1000"
+
 IDENTITY_COLUMNS = ["user_id", "item_id", "label_type", "label_time", "timestamp"]
+
+EXPECTED_GROUP_COUNTS = {
+    "identity": 5,
+    "user_int": 46,
+    "user_dense": 10,
+    "item_int": 14,
+    "domain_sequence_columns": 45,
+    "total_columns": 120,
+}
 
 
 @dataclass(frozen=True)
@@ -21,6 +33,48 @@ class FeatureGroups:
         for _, group_cols in sorted(self.domain_sequences.items()):
             cols.extend(group_cols)
         return cols
+
+
+def summarize_feature_groups(groups: FeatureGroups) -> Dict[str, object]:
+    domain_counts = {
+        domain_name: len(cols) for domain_name, cols in groups.domain_sequences.items()
+    }
+    return {
+        "official_data_version": OFFICIAL_DATA_VERSION,
+        "official_dataset_url": OFFICIAL_DATASET_URL,
+        "identity": len(groups.identity),
+        "user_int": len(groups.user_int),
+        "user_dense": len(groups.user_dense),
+        "item_int": len(groups.item_int),
+        "domain_sequence_columns": sum(domain_counts.values()),
+        "domain_sequence_domains": domain_counts,
+        "total_columns": (
+            len(groups.identity)
+            + len(groups.user_int)
+            + len(groups.user_dense)
+            + len(groups.item_int)
+            + sum(domain_counts.values())
+        ),
+    }
+
+
+def validate_official_layout(groups: FeatureGroups) -> Dict[str, object]:
+    summary = summarize_feature_groups(groups)
+    missing_identity = [col for col in IDENTITY_COLUMNS if col not in groups.identity]
+    count_mismatches = {
+        key: {
+            "expected": expected,
+            "actual": summary[key],
+        }
+        for key, expected in EXPECTED_GROUP_COUNTS.items()
+        if summary[key] != expected
+    }
+    return {
+        "matches_official_sample_layout": not missing_identity and not count_mismatches,
+        "missing_identity_columns": missing_identity,
+        "count_mismatches": count_mismatches,
+        "summary": summary,
+    }
 
 
 def infer_feature_groups(columns: Iterable[str]) -> FeatureGroups:
